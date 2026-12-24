@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <?!= include("Style"); ?>
+</head>
+
+<body>
+  <!-- Compact Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-bar"></span>
+        <h1>MINH TIẾN FARM</h1>
+        <span class="brand-sub">Đặt hàng kho trung tâm</span>
+      </div>
+
+      <button id="btnPrint" type="button" class="btn-print-top" onclick="openPrintPage()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 6 2 18 2 18 9"/>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+          <rect width="12" height="8" x="6" y="14"/>
+        </svg>
+        <span>In phiếu kho</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Branch + Smart Search -->
+    <section class="card search-card">
+      <div class="search-row">
+        <div class="branch-wrap">
+          <select id="branch" aria-label="Chọn chi nhánh đặt hàng">
+            <option value="CN Vựa Dâu - Nguyễn Công Chứ">CN Vựa Dâu - Nguyễn Công Chứ</option>
+            <option value="CN THƯƠNG THƯƠNG">CN THƯƠNG THƯƠNG</option>
+            <option value="CN TUK TUK">CN TUK TUK</option>
+          </select>
+        </div>
+
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input
+            type="text"
+            id="txtSearch"
+            autocomplete="off"
+            placeholder="Tìm không dấu hoặc mã SP (vd: dau say, cao 100, SP000377)..."
+          >
+          <div class="search-tools">
+            <button id="btnClearSearch" type="button" class="clear-search hidden" title="Xóa từ khóa (Esc)">×</button>
+            <button id="btnScanQR" type="button" class="btn-scan-qr" title="Quét mã QR / mã vạch sản phẩm bằng camera">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="6" height="6" rx="1"/>
+                <rect x="15" y="3" width="6" height="6" rx="1"/>
+                <rect x="3" y="15" width="6" height="6" rx="1"/>
+                <path d="M15 15h2v2h-2zM19 15h2v2h-2zM15 19h2v2h-2zM19 19h2v2h-2z"/>
+              </svg>
+              <span>Quét QR</span>
+            </button>
+            <kbd class="kbd-hint">/</kbd>
+          </div>
+          <div id="suggestBox" class="suggest-box hidden"></div>
+        </div>
+      </div>
+
+      <div class="search-meta">
+        <div class="hint-keys">
+          <span><kbd>↑ ↓</kbd> chọn</span>
+          <span><kbd>Enter</kbd> thêm</span>
+          <span><kbd>Esc</kbd> đóng</span>
+          <span id="productCountInfo" class="prod-count"></span>
+        </div>
+        <label class="toggle-opt">
+          <input type="checkbox" id="autoJumpQty">
+          <span>Tự nhảy ô SL sau khi thêm</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Order Table -->
+    <section class="card table-card">
+      <div class="table-head-bar">
+        <div class="table-title">
+          <h2>Danh sách đặt hàng</h2>
+          <span id="orderBadge" class="badge-count">0 dòng</span>
+        </div>
+        <button id="btnClearCart" type="button" class="btn-clear-cart hidden" onclick="resetPOS()">
+          Xóa toàn bộ
+        </button>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-stt">STT</th>
+              <th class="col-name">Tên sản phẩm</th>
+              <th class="col-qty">SL</th>
+              <th class="col-sample">Mẫu thử</th>
+              <th class="col-price">Giá vốn</th>
+              <th class="col-amount">Thành tiền</th>
+              <th class="col-del"></th>
+            </tr>
+          </thead>
+          <tbody id="cartBody"></tbody>
+        </table>
+      </div>
+
+      <div id="emptyState" class="empty-state">
+        <p class="empty-title">Chưa có sản phẩm trong đơn</p>
+        <p class="empty-sub">Gõ tên sản phẩm (có thể không dấu) hoặc mã SP ở thanh tìm kiếm phía trên.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sticky Bottom Bar -->
+  <footer class="bottom-bar">
+    <div class="bottom-inner">
+      <div class="note-area">
+        <input
+          type="text"
+          id="orderNote"
+          placeholder="Ghi chú cho kho trung tâm (nếu có)..."
+        >
+        <span id="summaryMeta" class="summary-meta">0 dòng · 0 SP</span>
+      </div>
+
+      <div class="action-area">
+        <div class="total-wrap">
+          <span class="total-label">Tổng giá trị</span>
+          <strong id="grandTotal">0 đ</strong>
+        </div>
+
+        <button id="btnSave" type="button" disabled>
+          <span>LƯU ĐƠN HÀNG</span>
+          <kbd class="btn-kbd">Ctrl+↵</kbd>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- QR Scanner Modal -->
+  <div id="qrModal" class="qr-modal hidden" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="qr-dialog">
+      <div class="qr-header">
+        <div class="qr-title-wrap">
+          <h3 id="qrModalTitle">Quét mã QR / mã vạch sản phẩm</h3>
+          <span class="qr-branch-note" id="qrBranchNote"></span>
+        </div>
+        <button id="btnCloseQR" type="button" class="qr-close" aria-label="Đóng">×</button>
+      </div>
+
+      <div class="qr-body">
+        <div id="qrReader" class="qr-reader"></div>
+        <div id="qrStatus" class="qr-status">Đang khởi động camera sau...</div>
+
+        <label class="qr-photo-fallback" id="qrPhotoLabel">
+          <input type="file" id="qrFileInput" accept="image/*" capture="environment" hidden>
+          <span>📷 Chụp / chọn ảnh mã QR</span>
+        </label>
+
+        <div class="qr-footer-opts">
+          <label class="toggle-opt">
+            <input type="checkbox" id="qrContinuous" checked>
+            <span>Quét liên tục nhiều sản phẩm</span>
+          </label>
+          <span id="qrLastScanned" class="qr-last"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <?!= include("JavaScript"); ?>
+</body>
+
+</html>
