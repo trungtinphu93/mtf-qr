@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F4C33" />
+  <title>Quét QR Đặt Hàng - MINH TIẾN FARM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    :root {
+      --brand: #0F4C33;
+      --brand-hover: #0B3A27;
+      --brand-soft: #E8F3EE;
+      --bg: #F3F6F4;
+      --surface: #FFFFFF;
+      --text: #13201A;
+      --muted: #5C6F66;
+      --border: #D9E2DD;
+      --danger: #C62828;
+      --danger-soft: #FDECEC;
+      --amber: #B26A00;
+      --amber-soft: #FFF4E0;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 76, 51, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 132px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--brand);
+      color: #fff;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.14);
+    }
+
+    .brand-block {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      opacity: 0.85;
+      font-weight: 500;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+    }
+
+    .icon-btn:active {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Branch & Status */
+    .branch-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .label-sm {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .branch-select {
+      width: 100%;
+      height: 44px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      padding: 0 12px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .branch-select:focus {
+      outline: none;
+      border-color: var(--brand);
+    }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #1B9E5A;
+      margin-right: 5px;
+    }
+
+    .status-dot.loading {
+      background: #E09100;
+      animation: pulse 1s infinite;
+    }
+
+    .status-dot.error {
+      background: var(--danger);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--brand);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    /* Scanner Section */
+    .scanner-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .scanner-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--brand);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .scanner-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: #F2B8B5;
+      color: var(--danger);
+    }
+
+    .btn-sm {
+      height: 36px;
+      padding: 0 11px;
+      font-size: 12.5px;
+    }
+
+    .scanner-viewport {
+      width: 100%;
+      min-height: 220px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0D1612;
+      position: relative;
+      display: none;
+      margin-top: 10px;
+    }
+
+    .scanner-viewport.active {
+      display: block;
+    }
+
+    #qr-reader {
+      width: 100% !important;
+      border: none !important;
+    }
+
+    #qr-reader video {
+      width: 100% !important;
+      border-radius: 12px;
+      object-fit: cover;
+    }
+
+    #qr-reader__dashboard,
+    #qr-reader__header_message {
+      display: none !important;
+    }
+
+    .scanner-hint {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .toggle-label input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--brand);
+    }
+
+    .scan-banner {
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .scan-banner.show {
+      display: block;
+    }
+
+    .scan-banner.ok {
+      background: var(--brand-soft);
+      color: var(--brand);
+      border: 1px solid #B7D9C9;
+    }
+
+    .scan-banner.err {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #F2B8B5;
+    }
+
+    /* Search */
+    .search-wrap {
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 44px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      padding: 0 38px 0 38px;
+      font-family: inherit;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(15, 76, 51, 0.12);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+      font-size: 15px;
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: #E8ECEA;
+      color: var(--text);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 14px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clear-search.show {
+      display: flex;
+    }
+
+    .dropdown {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+      max-height: 280px;
+      overflow-y: auto;
+      z-index: 30;
+      display: none;
+    }
+
+    .dropdown.open {
+      display: block;
+    }
+
+    .dd-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid #EEF2F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .dd-item:last-child {
+      border-bottom: none;
+    }
+
+    .dd-item.active,
+    .dd-item:active {
+      background: var(--brand-soft);
+    }
+
+    .dd-name {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .dd-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .dd-price {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--brand);
+      white-space: nowrap;
+    }
+
+    .dd-empty {
+      padding: 14px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Cart */
+    .cart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .cart-title {
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .empty-cart {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--muted);
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+    }
+
+    .empty-cart strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .cart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cart-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 11px;
+      background: #FCFDFC;
+      transition: background 0.35s, border-color 0.35s;
+    }
+
+    .cart-item.flash {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+    }
+
+    .ci-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .ci-name {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .ci-code {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .ci-del {
+      border: none;
+      background: transparent;
+      color: #8A9A93;
+      font-size: 18px;
+      line-height: 1;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+
+    .ci-del:hover,
+    .ci-del:active {
+      color: var(--danger);
+    }
+
+    .ci-bottom {
+      margin-top: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .qty-box {
+      display: inline-flex;
+      align-items: center;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .qty-btn {
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: #F4F7F5;
+      color: var(--text);
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .qty-btn:active {
+      background: var(--brand-soft);
+    }
+
+    .qty-input {
+      width: 52px;
+      height: 34px;
+      border: none;
+      text-align: center;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      -moz-appearance: textfield;
+    }
+
+    .qty-input::-webkit-inner-spin-button,
+    .qty-input::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .sample-pill {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sample-pill.on {
+      background: var(--amber-soft);
+      border-color: #E0A84B;
+      color: var(--amber);
+    }
+
+    .ci-total {
+      text-align: right;
+      margin-left: auto;
+    }
+
+    .ci-line-price {
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--brand);
+    }
+
+    .ci-unit-price {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Note */
+    .note-input {
+      width: 100%;
+      min-height: 58px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 13.5px;
+      resize: vertical;
+      color: var(--text);
+    }
+
+    .note-input:focus {
+      outline: none;
+      border-color: var(--brand);
+    }
+
+    /* Sticky Checkout Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.08);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    }
+
+    .bottom-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .total-block {
+      min-width: 0;
+    }
+
+    .total-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .total-value {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--danger);
+      line-height: 1.2;
+    }
+
+    .save-btn {
+      height: 46px;
+      padding: 0 20px;
+      border-radius: 11px;
+      border: none;
+      background: var(--brand);
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .save-btn:disabled {
+      background: #9FB0A8;
+      cursor: not-allowed;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: 66px;
+      transform: translateX(-50%) translateY(-10px);
+      background: #13201A;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      max-width: 92vw;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.ok {
+      background: var(--brand);
+    }
+
+    .toast.err {
+      background: var(--danger);
+    }
+
+    /* Modal Settings */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.24);
+    }
+
+    .modal h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: var(--brand);
+    }
+
+    .modal p {
+      margin: 0 0 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .modal input[type="url"] {
+      width: 100%;
+      height: 42px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      padding: 0 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      margin-bottom: 10px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .ping-result {
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand-block">
+      <div class="brand-title">MINH TIẾN FARM</div>
+      <div class="brand-sub">Quét QR đặt hàng kho trung tâm</div>
+    </div>
+    <div class="topbar-actions">
+      <a id="printLink" class="icon-btn" href="#" target="_blank" rel="noopener">🖨 In phiếu</a>
+      <button id="settingsBtn" class="icon-btn" type="button" title="Cài đặt kết nối">⚙</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Chi nhánh & trạng thái -->
+    <section class="card branch-row">
+      <label class="label-sm" for="branchSelect">Chi nhánh đặt hàng</label>
+      <select id="branchSelect" class="branch-select">
+        <option value="CN Vựa Dâu - Nguyễn Công Chứ">CN Vựa Dâu - Nguyễn Công Chứ</option>
+        <option value="CN THƯƠNG THƯƠNG">CN THƯƠNG THƯƠNG</option>
+        <option value="CN TUK TUK">CN TUK TUK</option>
+      </select>
+      <div class="status-strip">
+        <span id="statusText"><span class="status-dot loading"></span>Đang tải danh sách sản phẩm...</span>
+        <button id="reloadBtn" class="link-btn" type="button">↻ Tải lại</button>
+      </div>
+    </section>
+
+    <!-- Khu vực quét QR trực tiếp -->
+    <section class="card">
+      <div class="scanner-head">
+        <div class="scanner-title">📷 Quét QR / Mã vạch trực tiếp</div>
+        <div class="scanner-controls">
+          <button id="toggleCamBtn" class="btn btn-primary btn-sm" type="button">Bật camera</button>
+          <button id="switchCamBtn" class="btn btn-sm" type="button" style="display:none;">Đổi cam</button>
+          <button id="photoBtn" class="btn btn-sm" type="button">Chọn ảnh</button>
+        </div>
+      </div>
+
+      <input id="photoInput" type="file" accept="image/*" capture="environment" style="display:none;" />
+
+      <div id="scannerViewport" class="scanner-viewport">
+        <div id="qr-reader"></div>
+      </div>
+
+      <div class="scanner-hint">
+        <label class="toggle-label">
+          <input id="continuousToggle" type="checkbox" checked />
+          Quét liên tục nhiều sản phẩm
+        </label>
+        <span>Hỗ trợ QR, EAN-13, Code 128</span>
+      </div>
+
+      <div id="scanBanner" class="scan-banner"></div>
+    </section>
+
+    <!-- Tìm kiếm thủ công -->
+    <section class="card">
+      <label class="label-sm" for="searchInput" style="display:block;margin-bottom:7px;">Tìm nhanh sản phẩm (không dấu hoặc mã SP)</label>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input
+          id="searchInput"
+          class="search-input"
+          type="text"
+          autocomplete="off"
+          placeholder="Vd: dau say, cao 100, SP000377..."
+        />
+        <button id="clearSearchBtn" class="clear-search" type="button" aria-label="Xóa tìm kiếm">×</button>
+        <div id="dropdown" class="dropdown"></div>
+      </div>
+    </section>
+
+    <!-- Giỏ hàng -->
+    <section class="card">
+      <div class="cart-head">
+        <div class="cart-title">
+          Danh sách đặt hàng
+          <span id="lineCountBadge" class="badge">0 dòng</span>
+        </div>
+        <button id="clearCartBtn" class="link-btn" type="button" style="color:var(--danger);display:none;">Xóa hết</button>
+      </div>
+      <div id="cartContainer">
+        <div class="empty-cart">
+          <strong>Chưa có sản phẩm nào</strong>
+          Bấm “Bật camera” để quét mã QR sản phẩm hoặc gõ tìm kiếm ở trên.
+        </div>
+      </div>
+    </section>
+
+    <!-- Ghi chú -->
+    <section class="card">
+      <label class="label-sm" for="noteInput" style="display:block;margin-bottom:7px;">Ghi chú cho kho trung tâm</label>
+      <textarea id="noteInput" class="note-input" placeholder="Ghi chú giao hàng, ưu tiên soạn gấp (nếu có)..."></textarea>
+    </section>
+  </main>
+
+  <!-- Thanh tổng tiền cố định dưới cùng -->
+  <footer class="bottom-bar">
+    <div class="bottom-inner">
+      <div class="total-block">
+        <div id="totalMeta" class="total-meta">0 dòng · 0 SP</div>
+        <div id="totalValue" class="total-value">0 đ</div>
+      </div>
+      <button id="saveOrderBtn" class="save-btn" type="button" disabled>LƯU ĐƠN HÀNG</button>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Modal cài đặt URL Web App -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Cài đặt kết nối Google Sheets</h3>
+      <p>Dán link Web App Google Apps Script (kết thúc bằng <code>/exec</code>). Đảm bảo quyền triển khai là <strong>Bất kỳ ai (Anyone)</strong>.</p>
+      <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      <div id="pingResult" class="ping-result"></div>
+      <div class="modal-actions">
+        <button id="testApiBtn" class="btn btn-sm" type="button">Kiểm tra kết nối</button>
+        <button id="closeSettingsBtn" class="btn btn-sm" type="button">Đóng</button>
+        <button id="saveApiBtn" class="btn btn-primary btn-sm" type="button">Lưu URL</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_API_URL =
+      "https://script.google.com/macros/s/AKfycbzzBUqHNajVlkFcrZ53Rb5s0JST0rWf5lkqldcB8BOhID9tdfn4SGySfW6FtlAzhKAT0A/exec";
+
+    const STORAGE_KEYS = {
+      apiUrl: "mtf_qr_api_url",
+      branch: "mtf_qr_branch"
+    };
+
+    const state = {
+      apiUrl: localStorage.getItem(STORAGE_KEYS.apiUrl) || DEFAULT_API_URL,
+      products: [],
+      productByCode: new Map(),
+      cart: [],
+      loadingProducts: false,
+      savingOrder: false,
+      loadToken: 0,
+      ddItems: [],
+      ddIndex: -1,
+      scanner: null,
+      camRunning: false,
+      cameras: [],
+      camIdx: 0,
+      lastCode: "",
+      lastScanAt: 0,
+      audioCtx: null
+    };
+
+    const el = {
+      branchSelect: document.getElementById("branchSelect"),
+      statusText: document.getElementById("statusText"),
+      reloadBtn: document.getElementById("reloadBtn"),
+      printLink: document.getElementById("printLink"),
+      toggleCamBtn: document.getElementById("toggleCamBtn"),
+      switchCamBtn: document.getElementById("switchCamBtn"),
+      photoBtn: document.getElementById("photoBtn"),
+      photoInput: document.getElementById("photoInput"),
+      scannerViewport: document.getElementById("scannerViewport"),
+      continuousToggle: document.getElementById("continuousToggle"),
+      scanBanner: document.getElementById("scanBanner"),
+      searchInput: document.getElementById("searchInput"),
+      clearSearchBtn: document.getElementById("clearSearchBtn"),
+      dropdown: document.getElementById("dropdown"),
+      lineCountBadge: document.getElementById("lineCountBadge"),
+      clearCartBtn: document.getElementById("clearCartBtn"),
+      cartContainer: document.getElementById("cartContainer"),
+      noteInput: document.getElementById("noteInput"),
+      totalMeta: document.getElementById("totalMeta"),
+      totalValue: document.getElementById("totalValue"),
+      saveOrderBtn: document.getElementById("saveOrderBtn"),
+      toast: document.getElementById("toast"),
+      settingsBtn: document.getElementById("settingsBtn"),
+      settingsModal: document.getElementById("settingsModal"),
+      apiUrlInput: document.getElementById("apiUrlInput"),
+      pingResult: document.getElementById("pingResult"),
+      testApiBtn: document.getElementById("testApiBtn"),
+      saveApiBtn: document.getElementById("saveApiBtn"),
+      closeSettingsBtn: document.getElementById("closeSettingsBtn")
+    };
+
+    let toastTimer = null;
+
+    function showToast(msg, type) {
+      el.toast.textContent = msg;
+      el.toast.className = "toast show" + (type ? " " + type : "");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        el.toast.className = "toast";
+      }, 2800);
+    }
+
+    function showScanBanner(msg, ok) {
+      el.scanBanner.textContent = msg;
+      el.scanBanner.className = "scan-banner show " + (ok ? "ok" : "err");
+    }
+
+    function formatMoney(num) {
+      const n = Number(num) || 0;
+      return n.toLocaleString("vi-VN") + " đ";
+    }
+
+    function normalizeText(str) {
+      return String(str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function playBeep(ok) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!state.audioCtx) state.audioCtx = new AudioCtx();
+        if (state.audioCtx.state === "suspended") state.audioCtx.resume();
+        const osc = state.audioCtx.createOscillator();
+        const gain = state.audioCtx.createGain();
+        osc.type = ok ? "sine" : "sawtooth";
+        osc.frequency.value = ok ? 1046 : 260;
+        gain.gain.value = ok ? 0.1 : 0.08;
+        osc.connect(gain);
+        gain.connect(state.audioCtx.destination);
+        osc.start();
+        osc.stop(state.audioCtx.currentTime + (ok ? 0.09 : 0.18));
+      } catch (_) {}
+      try {
+        if (navigator.vibrate) navigator.vibrate(ok ? 55 : [70, 50, 70]);
+      } catch (_) {}
+    }
+
+    function updatePrintLink() {
+      const base = state.apiUrl.trim();
+      el.printLink.href = base + (base.includes("?") ? "&" : "?") + "page=print";
+    }
+
+    function setStatus(html, mode) {
+      const dotClass = mode === "loading" ? "status-dot loading" : mode === "error" ? "status-dot error" : "status-dot";
+      el.statusText.innerHTML = `<span class="${dotClass}"></span>${html}`;
+    }
+
+    async function loadProducts() {
+      const branch = el.branchSelect.value;
+      const token = ++state.loadToken;
+      state.loadingProducts = true;
+      setStatus("Đang tải sản phẩm chi nhánh...", "loading");
+
+      try {
+        const url =
+          state.apiUrl.trim() +
+          (state.apiUrl.includes("?") ? "&" : "?") +
+          "action=products&branch=" +
+          encodeURIComponent(branch);
+
+        const res = await fetch(url, { method: "GET", redirect: "follow" });
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (_) {
+          throw new Error("Apps Script chưa cập nhật Code.gs mới hoặc chưa đặt quyền 'Bất kỳ ai'.");
+        }
+
+        if (token !== state.loadToken) return;
+        if (!data || !data.success) {
+          throw new Error((data && data.error) || "Không thể tải danh sách sản phẩm.");
+        }
+
+        const list = Array.isArray(data.products) ? data.products : [];
+        state.products = list.map(function (p) {
+          return {
+            code: String(p.code || "").trim(),
+            name: String(p.name || "").trim(),
+            price: Number(p.price) || 0,
+            normCode: normalizeText(p.code),
+            normName: normalizeText(p.name)
+          };
+        });
+
+        state.productByCode = new Map();
+        state.products.forEach(function (p) {
+          state.productByCode.set(p.code.toUpperCase(), p);
+        });
+
+        // Cập nhật lại đơn giá nếu giỏ hàng đang có sản phẩm khi đổi chi nhánh
+        if (state.cart.length > 0) {
+          state.cart = state.cart
+            .map(function (item) {
+              const found = state.productByCode.get(item.code.toUpperCase());
+              if (!found) return null;
+              return Object.assign({}, item, { name: found.name, price: found.price });
+            })
+            .filter(Boolean);
+          renderCart();
+        }
+
+        setStatus(`Sẵn sàng · <strong>${state.products.length}</strong> sản phẩm khả dụng`, "ok");
+      } catch (err) {
+        if (token !== state.loadToken) return;
+        setStatus(escapeHtml(err.message || "Lỗi kết nối Google Sheets."), "error");
+        showToast(err.message || "Lỗi tải sản phẩm", "err");
+      } finally {
+        if (token === state.loadToken) state.loadingProducts = false;
+      }
+    }
+
+    function extractCode(rawText) {
+      const raw = String(rawText || "").trim();
+      if (!raw) return "";
+
+      if (raw.startsWith("{") && raw.endsWith("}")) {
+        try {
+          const obj = JSON.parse(raw);
+          const candidate = obj.code || obj.sku || obj.maSP || obj.ma || "";
+          if (candidate) return String(candidate).trim();
+        } catch (_) {}
+      }
+
+      if (/^https?:\/\//i.test(raw)) {
+        try {
+          const u = new URL(raw);
+          const param =
+            u.searchParams.get("code") ||
+            u.searchParams.get("sku") ||
+            u.searchParams.get("ma") ||
+            u.searchParams.get("id");
+          if (param) return param.trim();
+        } catch (_) {}
+      }
+
+      return raw.split(/[\r\n\t]+/)[0].trim();
+    }
+
+    function findProductByCode(rawText) {
+      const code = extractCode(rawText);
+      if (!code) return null;
+      const upper = code.toUpperCase();
+      if (state.productByCode.has(upper)) {
+        return state.productByCode.get(upper);
+      }
+      const compact = upper.replace(/\s+/g, "");
+      for (const p of state.products) {
+        if (p.code.toUpperCase().replace(/\s+/g, "") === compact) {
+          return p;
+        }
+      }
+      return null;
+    }
+
+    function addProduct(product, fromScan) {
+      const idx = state.cart.findIndex(function (x) {
+        return x.code.toUpperCase() === product.code.toUpperCase();
+      });
+
+      if (idx >= 0) {
+        state.cart[idx].qty += 1;
+      } else {
+        state.cart.unshift({
+          code: product.code,
+          name: product.name,
+          price: product.price,
+          qty: 1,
+          sampleRequested: false
+        });
+      }
+
+      renderCart(product.code);
+      if (fromScan) {
+        playBeep(true);
+        const curQty = state.cart.find(function (x) {
+          return x.code.toUpperCase() === product.code.toUpperCase();
+        }).qty;
+        showScanBanner(`✅ Đã thêm: ${product.name} (${product.code}) · SL: ${curQty}`, true);
+        showToast(`+1 ${product.name} (SL: ${curQty})`, "ok");
+      } else {
+        showToast(`Đã thêm ${product.name}`, "ok");
+      }
+    }
+
+    function handleDecodedCode(decodedText) {
+      const now = Date.now();
+      const cleaned = extractCode(decodedText);
+      if (!cleaned) return;
+
+      if (cleaned.toUpperCase() === state.lastCode && now - state.lastScanAt < 1500) {
+        return;
+      }
+      state.lastCode = cleaned.toUpperCase();
+      state.lastScanAt = now;
+
+      const product = findProductByCode(cleaned);
+      if (!product) {
+        playBeep(false);
+        showScanBanner(`❌ Không tìm thấy mã “${cleaned}” trong chi nhánh này.`, false);
+        showToast(`Không có mã ${cleaned}`, "err");
+        return;
+      }
+
+      addProduct(product, true);
+
+      if (!el.continuousToggle.checked && state.camRunning) {
+        stopCamera();
+      }
+    }
+
+    function getHtml5QrcodeConfig() {
+      const formats = [];
+      if (typeof Html5QrcodeSupportedFormats !== "undefined") {
+        formats.push(
+          Html5QrcodeSupportedFormats.QR_CODE,
+          Html5QrcodeSupportedFormats.CODE_128,
+          Html5QrcodeSupportedFormats.CODE_39,
+          Html5QrcodeSupportedFormats.EAN_13,
+          Html5QrcodeSupportedFormats.EAN_8,
+          Html5QrcodeSupportedFormats.UPC_A,
+          Html5QrcodeSupportedFormats.UPC_E
+        );
+      }
+      return {
+        fps: 12,
+        qrbox: function (vw, vh) {
+          const side = Math.min(vw, vh) * 0.72;
+          return { width: Math.max(180, side), height: Math.max(180, side) };
+        },
+        formatsToSupport: formats.length ? formats : undefined
+      };
+    }
+
+    async function ensureScanner() {
+      if (state.scanner) return state.scanner;
+      if (typeof Html5Qrcode === "undefined") {
+        throw new Error("Không tải được thư viện quét QR. Hãy kiểm tra kết nối mạng.");
+      }
+      state.scanner = new Html5Qrcode("qr-reader");
+      return state.scanner;
+    }
+
+    async function startCamera(specificCameraId) {
+      try {
+        el.scannerViewport.classList.add("active");
+        el.toggleCamBtn.textContent = "Đang mở...";
+        el.toggleCamBtn.disabled = true;
+
+        const scanner = await ensureScanner();
+        if (state.camRunning) {
+          await scanner.stop();
+          state.camRunning = false;
+        }
+
+        const config = getHtml5QrcodeConfig();
+        let started = false;
+
+        if (specificCameraId) {
+          await scanner.start(specificCameraId, config, handleDecodedCode, function () {});
+          started = true;
+        } else {
+          try {
+            await scanner.start({ facingMode: "environment" }, config, handleDecodedCode, function () {});
+            started = true;
+          } catch (_) {
+            const cams = await Html5Qrcode.getCameras();
+            if (!cams || !cams.length) {
+              throw new Error("Không tìm thấy camera trên thiết bị.");
+            }
+            state.cameras = cams;
+            const backIdx = cams.findIndex(function (c) {
+              return /back|rear|environment/i.test(c.label || "");
+            });
+            state.camIdx = backIdx >= 0 ? backIdx : 0;
+            await scanner.start(cams[state.camIdx].id, config, handleDecodedCode, function () {});
+            started = true;
+          }
+        }
+
+        if (started) {
+          state.camRunning = true;
+          el.toggleCamBtn.textContent = "Tắt camera";
+          el.toggleCamBtn.className = "btn btn-danger btn-sm";
+          showScanBanner("Camera đang hoạt động — đưa mã QR/mã vạch vào khung.", true);
+
+          if (!state.cameras.length) {
+            try {
+              const cams = await Html5Qrcode.getCameras();
+              state.cameras = cams || [];
+            } catch (_) {}
+          }
+          el.switchCamBtn.style.display = state.cameras.length > 1 ? "inline-flex" : "none";
+        }
+      } catch (err) {
+        state.camRunning = false;
+        el.scannerViewport.classList.remove("active");
+        el.toggleCamBtn.textContent = "Bật camera";
+        el.toggleCamBtn.className = "btn btn-primary btn-sm";
+        const msg =
+          err && err.name === "NotAllowedError"
+            ? "Bạn chưa cấp quyền Camera. Hãy bấm biểu tượng ổ khóa trên thanh địa chỉ để cho phép Camera."
+            : (err && err.message) || "Không mở được camera. Thử nút 'Chọn ảnh' bên cạnh.";
+        showScanBanner(msg, false);
+        showToast("Không mở được camera", "err");
+      } finally {
+        el.toggleCamBtn.disabled = false;
+      }
+    }
+
+    async function stopCamera() {
+      try {
+        if (state.scanner && state.camRunning) {
+          await state.scanner.stop();
+        }
+      } catch (_) {}
+      state.camRunning = false;
+      el.scannerViewport.classList.remove("active");
+      el.toggleCamBtn.textContent = "Bật camera";
+      el.toggleCamBtn.className = "btn btn-primary btn-sm";
+    }
+
+    async function handlePhotoFile(file) {
+      if (!file) return;
+      try {
+        if (state.camRunning) await stopCamera();
+        const scanner = await ensureScanner();
+        const decoded = await scanner.scanFile(file, false);
+        handleDecodedCode(decoded);
+      } catch (_) {
+        playBeep(false);
+        showScanBanner("Không đọc được mã QR/mã vạch từ ảnh. Hãy chụp rõ nét và gần hơn.", false);
+        showToast("Không đọc được mã từ ảnh", "err");
+      } finally {
+        el.photoInput.value = "";
+      }
+    }
+
+    /* Search */
+    function searchProducts(query) {
+      const norm = normalizeText(query);
+      if (!norm) return state.products.slice(0, 20);
+      const tokens = norm.split(" ").filter(Boolean);
+      const matches = state.products.filter(function (p) {
+        const hay = p.normCode + " " + p.normName;
+        return tokens.every(function (t) {
+          return hay.includes(t);
+        });
+      });
+
+      matches.sort(function (a, b) {
+        const aExact = a.normCode === norm ? 0 : a.normCode.startsWith(norm) ? 1 : a.normName.startsWith(norm) ? 2 : 3;
+        const bExact = b.normCode === norm ? 0 : b.normCode.startsWith(norm) ? 1 : b.normName.startsWith(norm) ? 2 : 3;
+        if (aExact !== bExact) return aExact - bExact;
+        return a.name.localeCompare(b.name, "vi");
+      });
+      return matches.slice(0, 25);
+    }
+
+    function renderDropdown() {
+      const q = el.searchInput.value;
+      el.clearSearchBtn.classList.toggle("show", Boolean(q));
+      if (!q.trim()) {
+        el.dropdown.classList.remove("open");
+        state.ddItems = [];
+        state.ddIndex = -1;
+        return;
+      }
+
+      const items = searchProducts(q);
+      state.ddItems = items;
+      state.ddIndex = items.length ? 0 : -1;
+
+      if (!items.length) {
+        el.dropdown.innerHTML = `<div class="dd-empty">Không tìm thấy sản phẩm khớp “${escapeHtml(q)}”</div>`;
+      } else {
+        el.dropdown.innerHTML = items
+          .map(function (p, i) {
+            return `
+              <div class="dd-item${i === state.ddIndex ? " active" : ""}" data-idx="${i}">
+                <div>
+                  <div class="dd-name">${escapeHtml(p.name)}</div>
+                  <div class="dd-meta">${escapeHtml(p.code)}</div>
+                </div>
+                <div class="dd-price">${formatMoney(p.price)}</div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+      el.dropdown.classList.add("open");
+    }
+
+    function selectDropdownItem(idx) {
+      const p = state.ddItems[idx];
+      if (!p) return;
+      addProduct(p, false);
+      el.searchInput.value = "";
+      el.clearSearchBtn.classList.remove("show");
+      el.dropdown.classList.remove("open");
+      state.ddItems = [];
+      state.ddIndex = -1;
+    }
+
+    /* Cart rendering */
+    function renderCart(flashCode) {
+      const count = state.cart.length;
+      el.lineCountBadge.textContent = `${count} dòng`;
+      el.clearCartBtn.style.display = count > 0 ? "inline-block" : "none";
+
+      if (!count) {
+        el.cartContainer.innerHTML = `
+          <div class="empty-cart">
+            <strong>Chưa có sản phẩm nào</strong>
+            Bấm “Bật camera” để quét mã QR sản phẩm hoặc gõ tìm kiếm ở trên.
+          </div>
+        `;
+      } else {
+        el.cartContainer.innerHTML = `<div class="cart-list">${state.cart
+          .map(function (item, idx) {
+            const lineTotal = (Number(item.qty) || 0) * (Number(item.price) || 0);
+            const isFlash = flashCode && item.code.toUpperCase() === flashCode.toUpperCase();
+            return `
+              <div class="cart-item${isFlash ? " flash" : ""}" data-idx="${idx}">
+                <div class="ci-top">
+                  <div>
+                    <div class="ci-name">${escapeHtml(item.name)}</div>
+                    <div class="ci-code">${escapeHtml(item.code)}</div>
+                  </div>
+                  <button class="ci-del" type="button" data-action="del" data-idx="${idx}" title="Xóa dòng">×</button>
+                </div>
+                <div class="ci-bottom">
+                  <div class="qty-box">
+                    <button class="qty-btn" type="button" data-action="dec" data-idx="${idx}">−</button>
+                    <input class="qty-input" type="number" min="1" inputmode="numeric" value="${item.qty}" data-action="qty" data-idx="${idx}" />
+                    <button class="qty-btn" type="button" data-action="inc" data-idx="${idx}">+</button>
+                  </div>
+                  <button class="sample-pill${item.sampleRequested ? " on" : ""}" type="button" data-action="sample" data-idx="${idx}">
+                    ${item.sampleRequested ? "★ Có mẫu thử" : "Mẫu thử"}
+                  </button>
+                  <div class="ci-total">
+                    <div class="ci-line-price">${formatMoney(lineTotal)}</div>
+                    <div class="ci-unit-price">${formatMoney(item.price)} / SP</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join("")}</div>`;
+
+        if (flashCode) {
+          setTimeout(function () {
+            document.querySelectorAll(".cart-item.flash").forEach(function (node) {
+              node.classList.remove("flash");
+            });
+          }, 650);
+        }
+      }
+
+      updateTotals();
+    }
+
+    function updateTotals() {
+      let totalQty = 0;
+      let totalMoney = 0;
+      state.cart.forEach(function (item) {
+        const q = Number(item.qty) || 0;
+        totalQty += q;
+        totalMoney += q * (Number(item.price) || 0);
+      });
+
+      el.totalMeta.textContent = `${state.cart.length} dòng · ${totalQty.toLocaleString("vi-VN")} SP`;
+      el.totalValue.textContent = formatMoney(totalMoney);
+      el.saveOrderBtn.disabled = state.cart.length === 0 || state.savingOrder;
+      el.saveOrderBtn.textContent = state.savingOrder ? "ĐANG LƯU..." : "LƯU ĐƠN HÀNG";
+    }
+
+    /* Submit order to Apps Script doPost */
+    async function saveOrder() {
+      if (state.savingOrder || !state.cart.length) return;
+
+      const payload = {
+        branch: el.branchSelect.value,
+        note: el.noteInput.value.trim(),
+        items: state.cart.map(function (item) {
+          return {
+            code: item.code,
+            qty: Math.max(1, Math.round(Number(item.qty) || 1)),
+            sampleRequested: Boolean(item.sampleRequested)
+          };
+        })
+      };
+
+      state.savingOrder = true;
+      updateTotals();
+
+      try {
+        const res = await fetch(state.apiUrl.trim(), {
+          method: "POST",
+          redirect: "follow",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (_) {
+          throw new Error("Không nhận được phản hồi JSON từ Apps Script. Kiểm tra lại Code.gs và quyền triển khai 'Bất kỳ ai'.");
+        }
+
+        if (!data || !data.success) {
+          throw new Error((data && data.error) || "Lưu đơn hàng thất bại.");
+        }
+
+        playBeep(true);
+        const totalStr = formatMoney(data.total || 0);
+        showToast(`✅ Đã lưu đơn (${data.itemCount} dòng · ${totalStr})`, "ok");
+        showScanBanner(`✅ Đã gửi đơn về Google Sheets lúc ${data.timestamp || ""} · Tổng: ${totalStr}`, true);
+
+        state.cart = [];
+        el.noteInput.value = "";
+        renderCart();
+      } catch (err) {
+        playBeep(false);
+        showToast(err.message || "Lỗi lưu đơn hàng", "err");
+        showScanBanner(`❌ Lỗi lưu đơn: ${err.message || "Không kết nối được"}`, false);
+      } finally {
+        state.savingOrder = false;
+        updateTotals();
+      }
+    }
+
+    /* Events */
+    el.branchSelect.addEventListener("change", function () {
+      localStorage.setItem(STORAGE_KEYS.branch, el.branchSelect.value);
+      loadProducts();
+    });
+
+    el.reloadBtn.addEventListener("click", loadProducts);
+
+    el.toggleCamBtn.addEventListener("click", function () {
+      if (state.camRunning) {
+        stopCamera();
+      } else {
+        startCamera();
+      }
+    });
+
+    el.switchCamBtn.addEventListener("click", function () {
+      if (state.cameras.length < 2) return;
+      state.camIdx = (state.camIdx + 1) % state.cameras.length;
+      startCamera(state.cameras[state.camIdx].id);
+    });
+
+    el.photoBtn.addEventListener("click", function () {
+      el.photoInput.click();
+    });
+
+    el.photoInput.addEventListener("change", function (e) {
+      const f = e.target.files && e.target.files[0];
+      handlePhotoFile(f);
+    });
+
+    el.searchInput.addEventListener("input", renderDropdown);
+
+    el.searchInput.addEventListener("keydown", function (e) {
+      if (!el.dropdown.classList.contains("open")) return;
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        state.ddIndex = Math.min(state.ddItems.length - 1, state.ddIndex + 1);
+        highlightDropdown();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        state.ddIndex = Math.max(0, state.ddIndex - 1);
+        highlightDropdown();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (state.ddIndex >= 0) selectDropdownItem(state.ddIndex);
+      } else if (e.key === "Escape") {
+        el.dropdown.classList.remove("open");
+      }
+    });
+
+    function highlightDropdown() {
+      el.dropdown.querySelectorAll(".dd-item").forEach(function (node, i) {
+        node.classList.toggle("active", i === state.ddIndex);
+        if (i === state.ddIndex) node.scrollIntoView({ block: "nearest" });
+      });
+    }
+
+    el.dropdown.addEventListener("click", function (e) {
+      const item = e.target.closest(".dd-item");
+      if (!item) return;
+      selectDropdownItem(Number(item.dataset.idx));
+    });
+
+    el.clearSearchBtn.addEventListener("click", function () {
+      el.searchInput.value = "";
+      renderDropdown();
+      el.searchInput.focus();
+    });
+
+    document.addEventListener("click", function (e) {
+      if (!e.target.closest(".search-wrap")) {
+        el.dropdown.classList.remove("open");
+      }
+    });
+
+    el.cartContainer.addEventListener("click", function (e) {
+      const btn = e.target.closest("[data-action]");
+      if (!btn) return;
+      const idx = Number(btn.dataset.idx);
+      const action = btn.dataset.action;
+      if (!state.cart[idx]) return;
+
+      if (action === "inc") {
+        state.cart[idx].qty += 1;
+        renderCart();
+      } else if (action === "dec") {
+        if (state.cart[idx].qty > 1) {
+          state.cart[idx].qty -= 1;
+        } else {
+          state.cart.splice(idx, 1);
+        }
+        renderCart();
+      } else if (action === "del") {
+        state.cart.splice(idx, 1);
+        renderCart();
+      } else if (action === "sample") {
+        state.cart[idx].sampleRequested = !state.cart[idx].sampleRequested;
+        renderCart();
+      }
+    });
+
+    el.cartContainer.addEventListener("change", function (e) {
+      if (e.target.dataset.action === "qty") {
+        const idx = Number(e.target.dataset.idx);
+        const val = Math.max(1, Math.round(Number(e.target.value) || 1));
+        if (state.cart[idx]) {
+          state.cart[idx].qty = val;
+          renderCart();
+        }
+      }
+    });
+
+    el.clearCartBtn.addEventListener("click", function () {
+      if (!state.cart.length) return;
+      if (confirm("Xóa toàn bộ sản phẩm trong đơn hiện tại?")) {
+        state.cart = [];
+        renderCart();
+      }
+    });
+
+    el.saveOrderBtn.addEventListener("click", saveOrder);
+
+    /* Settings modal */
+    el.settingsBtn.addEventListener("click", function () {
+      el.apiUrlInput.value = state.apiUrl;
+      el.pingResult.textContent = "";
+      el.settingsModal.classList.add("open");
+    });
+
+    el.closeSettingsBtn.addEventListener("click", function () {
+      el.settingsModal.classList.remove("open");
+    });
+
+    el.settingsModal.addEventListener("click", function (e) {
+      if (e.target === el.settingsModal) el.settingsModal.classList.remove("open");
+    });
+
+    el.testApiBtn.addEventListener("click", async function () {
+      const testUrl = el.apiUrlInput.value.trim();
+      if (!testUrl) {
+        el.pingResult.style.color = "var(--danger)";
+        el.pingResult.textContent = "Vui lòng nhập URL Web App.";
+        return;
+      }
+      el.pingResult.style.color = "var(--muted)";
+      el.pingResult.textContent = "Đang kiểm tra...";
+      try {
+        const res = await fetch(testUrl + (testUrl.includes("?") ? "&" : "?") + "action=ping");
+        const data = await res.json();
+        if (data && data.success) {
+          el.pingResult.style.color = "var(--brand)";
+          el.pingResult.textContent = "✅ Kết nối thành công tới Google Apps Script!";
+        } else {
+          throw new Error("Phản hồi không hợp lệ.");
+        }
+      } catch (_) {
+        el.pingResult.style.color = "var(--danger)";
+        el.pingResult.textContent = "❌ Chưa kết nối được. Hãy kiểm tra quyền 'Bất kỳ ai' & Code.gs mới.";
+      }
+    });
+
+    el.saveApiBtn.addEventListener("click", function () {
+      const nextUrl = el.apiUrlInput.value.trim();
+      if (!nextUrl) {
+        showToast("URL không được để trống", "err");
+        return;
+      }
+      state.apiUrl = nextUrl;
+      localStorage.setItem(STORAGE_KEYS.apiUrl, nextUrl);
+      updatePrintLink();
+      el.settingsModal.classList.remove("open");
+      loadProducts();
+    });
+
+    /* Init */
+    const savedBranch = localStorage.getItem(STORAGE_KEYS.branch);
+    if (savedBranch && Array.from(el.branchSelect.options).some(function (o) { return o.value === savedBranch; })) {
+      el.branchSelect.value = savedBranch;
+    }
+    updatePrintLink();
+    loadProducts();
+  </script>
+</body>
+</html>
